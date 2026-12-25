@@ -1,16 +1,20 @@
 # Lexi — Reading companion
 
-An iPhone-first reading companion: scan a printed page, tap an unfamiliar word, see its definition alongside the sentence, and hear it aloud.
+Lexi is an iPhone-first reading companion. Scan a printed page, tap an unfamiliar word, see dictionary meanings alongside its sentence, and hear the explanation.
 
-## MVP features
-- Camera/photo capture and OCR with Tesseract.js.
-- Tap recognised words for dictionary lookup.
-- Dictionary definitions from dictionaryapi.dev.
-- Speech playback and voice input where supported; iPhone keyboard dictation is the fallback.
-- Recent lookups and saved words on the device.
+## Current prototype
+- Mobile-first reading interface.
+- Camera/photo capture with OCR powered by Tesseract.js.
+- Tap recognised words to look them up.
+- Optional sentence input for typed or spoken word lookups.
+- Dictionary data from dictionaryapi.dev; multiple senses are shown when available, with a lightweight sentence-overlap ranking when context is supplied.
+- Speech playback, recent lookups, and locally saved words.
 
-## Limitations
-This is a web prototype, not a signed native iOS app. The surrounding sentence is shown, but the current definition is dictionary-based rather than AI-generated contextual interpretation. OCR and dictionary lookup require internet access. Use HTTPS for camera and Home Screen installation reliability.
+## Important limitations
+- This is a web prototype, not a signed native iOS app.
+- Context selection is currently a lightweight heuristic over dictionary definitions and examples, not an AI language-model interpretation. Literary nuance and ambiguous cases can still need a human reader. A secure backend and AI context service would be the next major upgrade; do not put an API key in this static client.
+- OCR and dictionary lookup require internet access. Speech recognition support varies by browser; iPhone keyboard dictation is available as a fallback.
+- Saved words are stored in the current browser on the current device.
 
 ## Deploy
-The GitHub Actions workflow at `.github/workflows/pages.yml` publishes the site to GitHub Pages on pushes to `main`. In **Settings → Pages**, choose **GitHub Actions** as the build and deployment source if needed. Open the published URL in Safari on iPhone and choose **Share → Add to Home Screen**.
+GitHub Actions publishes the site to GitHub Pages on pushes to `main`. The service worker cache version is bumped when the app shell changes. Open the published URL in Safari on iPhone and choose **Share → Add to Home Screen**.
