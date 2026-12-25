@@ -15,7 +15,7 @@ Scanned passages: ${passages||"(none supplied)"}
 Current sentence: ${sentence||"(none supplied)"}
 Word: ${word||"(none)"}
 Question: ${question||"Explain the word in context."}`;
-  const result=await env.AI.run("@cf/qwen/qwen2.5-7b-instruct",{messages:[{role:"system",content:system},...history,{role:"user",content:question||"Explain "+word+" in context. Give best sense and a brief reason."}],max_tokens:500,temperature:0.25});
+  const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:system},...history,{role:"user",content:question||"Explain "+word+" in context. Give best sense and a brief reason."}],max_tokens:500,temperature:0.25});
   const answer=result?.response||result?.result?.response||"";
   if(!answer)throw new Error("Model returned an empty response.");
   return new Response(JSON.stringify({answer}),{headers:{...headers,"Content-Type":"application/json"}});
