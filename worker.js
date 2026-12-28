@@ -3,7 +3,15 @@ export default { async fetch(request, env) {
  const headers={"Access-Control-Allow-Origin":origin===allowed?allowed:"null","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"};
  if(request.method==="OPTIONS")return new Response(null,{headers});
  if(origin!==allowed)return new Response(JSON.stringify({error:"Origin not allowed."}),{status:403,headers:{...headers,"Content-Type":"application/json"}});
- if(request.method!=="POST"||new URL(request.url).pathname!=="/ask")return new Response(JSON.stringify({error:"Not found."}),{status:404,headers:{...headers,"Content-Type":"application/json"}});
+ if(request.method!=="POST"||!["/ask","/ocr"].includes(new URL(request.url).pathname))return new Response(JSON.stringify({error:"Not found."}),{status:404,headers:{...headers,"Content-Type":"application/json"}});
+  if(new URL(request.url).pathname==="/ocr"){
+   const body=await request.json(),image=String(body.image||"");
+   if(!image||image.length>5500000)return new Response(JSON.stringify({error:"Missing image or image too large."}),{status:400,headers:{...headers,"Content-Type":"application/json"}});
+   const result=await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{messages:[{role:"user",content:[{type:"text",text:"Transcribe the visible printed English book page exactly. Preserve paragraph breaks and punctuation. Do not summarise, explain, correct, complete, or invent any text. Ignore page numbers and shadows. If a word is genuinely unreadable, write [unclear]. Return only the transcription."},{type:"image",image}]}],max_tokens:1800,temperature:0});
+   const text=String(result?.response||result?.result?.response||"").trim();
+   if(!text)return new Response(JSON.stringify({error:"Vision OCR returned no text."}),{status:502,headers:{...headers,"Content-Type":"application/json"}});
+   return new Response(JSON.stringify({text}),{headers:{...headers,"Content-Type":"application/json"}});
+  }
  try{
   const x=await request.json(), word=String(x.word||"").slice(0,120), sentence=String(x.sentence||"").slice(0,1800), question=String(x.question||"").slice(0,1200), currentPage=String(x.currentPage||"").slice(0,9000), book=String(x.book||"").slice(0,180), author=String(x.author||"").slice(0,180), notes=String(x.notes||"").slice(0,4000), passages=Array.isArray(x.passages)?x.passages.slice(-5).map(p=>String(p).slice(0,1800)).join("\n---\n").slice(0,8000):"", history=Array.isArray(x.history)?x.history.slice(-6).map(m=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content||"").slice(0,1000)})):[];
   if(!word&&!question)return new Response(JSON.stringify({error:"Enter a word or question."}),{status:400,headers:{...headers,"Content-Type":"application/json"}});
