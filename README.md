@@ -3,9 +3,9 @@
 Lexi is an iPhone-first reading companion with book-specific reading sessions and an AI explanation backend.
 
 ## Features
-- Camera/photo scanning with Tesseract.js OCR; tap recognised words.
+- Camera/photo scanning: pages are read by a vision model through the Worker's `/ocr` route (Llama 4 Scout, falling back to Mistral Small 3.1, then Llama 3.2 Vision). Tesseract.js runs on-device to locate the text block, power text selection, and act as an offline fallback.
 - Book sessions with title, author, reader notes, saved OCR passages and per-book conversation history.
-- AI explanations and book Q&A through a Cloudflare Worker using Cloudflare Workers AI (`@cf/qwen/qwen2.5-7b-instruct`).
+- AI explanations and book Q&A through a Cloudflare Worker using Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`).
 - Saved words stored locally in the browser.
 
 ## Context and copyright boundaries
